@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Visionary Redesign",
+    "slug": "p24060e33c8f54152b618c60ac1b2fd33",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p24060e33c8f54152b618c60ac1b2fd33",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.visionaryredesign.wc7288"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.visionaryredesign.wc7288"
+    }
+  }
+}
