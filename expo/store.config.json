@@ -1,0 +1,33 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Visionary Redesign",
+        "subtitle": "Fresh app experience",
+        "description": "Visionary Redesign is an early-stage app built with a modern, polished look and feel.\n\nThe interface is designed around smooth animations, soft gradients, and glass-style visuals that feel at home on your device.\n\nThis first version offers a simple home screen and a clean foundation that the app will grow from. Download it to see the design direction and follow along as it develops.",
+        "keywords": [
+          "design",
+          "interface",
+          "modern",
+          "gradient",
+          "glass",
+          "visual",
+          "style",
+          "layout",
+          "creative"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Visionary Redesign",
+        "shortDescription": "A modern, polished app with a clean interface and smooth visual design.",
+        "fullDescription": "Visionary Redesign is an early-stage app focused on a modern, polished interface.\n\nThe design draws on smooth animations, soft gradients, blur effects, and glass-style surfaces. Touch feedback uses gentle haptics, so interactions feel responsive and natural.\n\nThe current version includes a simple home screen and a friendly message if you land on a page that does not exist, with a quick link back to the start. It is a clean base that the team can build on.\n\nThe app can also send notifications and offers quick actions from the launcher icon, and it keeps data stored on the device.\n\nInstall it to see the visual direction and follow along as the experience takes shape."
+      }
+    }
+  }
+}
