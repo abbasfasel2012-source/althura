@@ -33,14 +33,14 @@ export const resetUserPassword = createServerFn({ method: "POST" })
   });
 
 // Approve a pending student registration (owner-only). Creates the auth
-// account server-side with the service-role key, then immediately clears
-// password_hash so the plaintext password is never left sitting in the DB.
+// account server-side, then replaces the encrypted password with a verifier.
 export const approvePendingRegistration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ registrationId: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     await assertOwner(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { openRegistrationPassword, registrationPasswordVerifier } = await import("@/lib/registration-credentials.server");
 
     const { data: reg, error: fetchErr } = await supabaseAdmin
       .from("pending_registrations")
@@ -53,9 +53,10 @@ export const approvePendingRegistration = createServerFn({ method: "POST" })
 
     const email = `${reg.student_id.trim().toLowerCase().replace(/[^a-z0-9]/g, "")}@aladhra.school`;
 
-    const { error: createErr } = await supabaseAdmin.auth.admin.createUser({
+    const password = await openRegistrationPassword(reg.password_hash);
+    const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password: reg.password_hash,
+      password,
       email_confirm: true,
       user_metadata: {
         full_name: reg.full_name,
@@ -65,19 +66,27 @@ export const approvePendingRegistration = createServerFn({ method: "POST" })
         school_id: reg.school_id,
       },
     });
-    if (createErr && !/already registered|already exists/i.test(createErr.message ?? "")) {
-      throw new Error(createErr.message);
+    if (createErr) {
+      throw new Error(/already registered|already exists/i.test(createErr.message) ? "هذا المعرف مرتبط بحساب موجود؛ تحقق من الحساب قبل الموافقة" : "تعذّر إنشاء حساب الطالب، حاول مجدداً");
     }
+    if (!created.user) throw new Error("لم يتم إنشاء حساب الطالب");
 
     const { error: updateErr } = await supabaseAdmin
       .from("pending_registrations")
       .update({
         status: "approved",
         reviewed_at: new Date().toISOString(),
-        password_hash: "[cleared]", // الباسورد استُهلك — ما نخزنه نص صريح بعد الآن
+        password_hash: await registrationPasswordVerifier(password),
       })
-      .eq("id", data.registrationId);
-    if (updateErr) throw new Error(updateErr.message);
+      .eq("id", data.registrationId)
+      .eq("status", "pending")
+      .select("id")
+      .single();
+    if (updateErr) {
+      const { error: rollbackError } = await supabaseAdmin.auth.admin.deleteUser(created.user.id);
+      if (rollbackError) throw new Error("تم إنشاء الحساب لكن لم يتم تحديث الطلب؛ تواصل مع الإدارة قبل إعادة المحاولة");
+      throw new Error("تعذّر اعتماد الطلب؛ لم يُحفظ الحساب، أعد المحاولة");
+    }
 
     return { ok: true };
   });

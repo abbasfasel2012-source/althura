@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { setUser as setLocalUser } from "@/lib/store";
+import { submitRegistration, lookupRegistrationStatus } from "./registration.functions";
 
 export const OWNER_EMAIL = "abbasfasel2012@gmail.com";
 
@@ -196,40 +197,12 @@ export async function requestStudentRegistration(args: {
   section?: string;
   schoolId: string;
 }) {
-  // نتحقق أولاً إن في طلب قديم لنفس الرقم
-  const { data: existing } = await supabase
-    .from("pending_registrations")
-    .select("id, status")
-    .eq("student_id", args.studentId.trim())
-    .maybeSingle();
-
-  if (existing) {
-    if (existing.status === "pending") throw new Error("طلبك قيد المراجعة — انتظر موافقة الإدارة");
-    if (existing.status === "approved") throw new Error("تمت الموافقة على طلبك — سجّل دخولك الآن");
-    if (existing.status === "rejected") throw new Error("تم رفض طلبك — تواصل مع الإدارة");
-  }
-
-  // نخزن الباسورد بشكل مؤقت (سيستخدمه الأدمن عند الموافقة لإنشاء الحساب)
-  const { error } = await supabase.from("pending_registrations").insert({
-    full_name: args.fullName,
-    student_id: args.studentId.trim(),
-    grade: args.grade,
-    section: args.section ?? null,
-    password_hash: args.password, // في production يجب تشفيره
-    school_id: args.schoolId,
-  });
-  if (error) throw error;
+  return submitRegistration({ data: { ...args, grade: args.grade as "1" | "2" | "3" | "4" | "5" | "6", section: (args.section ?? "أ") as "أ" | "ب" | "ج" | "د" } });
 }
 
 // ✅ يتحقق الطالب من حالة طلبه
-export async function checkRegistrationStatus(studentId: string) {
-  const { data, error } = await supabase
-    .from("pending_registrations")
-    .select("status, rejection_reason, created_at")
-    .eq("student_id", studentId.trim())
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+export async function checkRegistrationStatus(studentId: string, password: string) {
+  return lookupRegistrationStatus({ data: { studentId, password } });
 }
 
 export async function signInOwner(email: string, password: string) {

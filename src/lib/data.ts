@@ -25,7 +25,7 @@ export interface StudentRow {
 }
 export interface PendingRegistration {
   id: string; full_name: string; student_id: string; grade: string; section: string | null;
-  password_hash: string; status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected";
   rejection_reason: string | null; created_at: string;
 }
 export interface ScheduleDay {
@@ -225,7 +225,7 @@ export async function fetchAdminStats() {
 // ==================== PENDING REGISTRATIONS ====================
 
 export async function fetchPendingRegistrations(): Promise<PendingRegistration[]> {
-  const { data, error } = await supabase.from("pending_registrations").select("*")
+  const { data, error } = await supabase.from("pending_registrations").select("id,full_name,student_id,grade,section,status,rejection_reason,created_at")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as PendingRegistration[];
@@ -239,7 +239,7 @@ export async function approveRegistration(reg: PendingRegistration) {
 export async function rejectRegistration(id: string, reason: string) {
   const { error } = await supabase.from("pending_registrations")
     .update({ status: "rejected", rejection_reason: reason, reviewed_at: new Date().toISOString() })
-    .eq("id", id);
+    .eq("id", id).eq("status", "pending").select("id").single();
   if (error) throw error;
 }
 export async function deleteRegistration(id: string) {

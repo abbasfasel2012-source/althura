@@ -117,8 +117,8 @@ function LoginPage() {
     setErr(""); setStatusResult(null);
     setBusy(true);
     try {
-      const result = await checkRegistrationStatus(studentId);
-      if (!result) { setErr("لم يتم العثور على طلب بهذا الرقم"); }
+      const result = await checkRegistrationStatus(studentId, password);
+      if (!result) { setErr("لم يتم العثور على طلب بهذا المعرف وكلمة المرور"); }
       else setStatusResult(result);
     } catch (e: any) {
       setErr(translate(e?.message));
@@ -432,6 +432,16 @@ function LoginPage() {
                       required
                       placeholder="مثال: 6A001"
                       className="w-full px-4 py-3 rounded-xl bg-surface-2 border border-border text-sm font-mono text-foreground"
+                    />
+                  </Field>
+                  <Field label="كلمة المرور التي أدخلتها في الطلب">
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      placeholder="••••••"
+                      className="w-full px-4 py-3 rounded-xl bg-surface-2 border border-border text-sm text-foreground"
                     />
                   </Field>
                   {err && <ErrBox>{err}</ErrBox>}
